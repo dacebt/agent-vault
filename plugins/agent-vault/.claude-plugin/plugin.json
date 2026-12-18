@@ -12,7 +12,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/bin/hook-session-start.sh\"",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/bin/hook-session-start.sh\" claude-code",
             "statusMessage": "Orienting from Agent Vault"
           }
         ]
@@ -44,7 +44,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/bin/hook-precompact-handoff.sh\"",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/bin/hook-precompact-handoff.sh\" claude-code",
             "statusMessage": "Writing pre-compaction handoff to Agent Vault",
             "timeout": 300
           }
@@ -56,7 +56,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/bin/hook-sessionend-capture.sh\"",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/bin/hook-sessionend-capture.sh\" claude-code",
             "statusMessage": "Capturing session to Agent Vault",
             "timeout": 3
           }

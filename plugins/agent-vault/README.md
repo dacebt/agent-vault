@@ -29,10 +29,10 @@ Each direct child of the containing root is an independent project bundle select
 
 | Event | Behavior |
 |---|---|
-| `SessionStart` | Inject a read-only resource map, recent journal excerpt, and up to three live handoff references; retain the per-repository session ID for later attribution. |
+| `SessionStart` | Inject a read-only resource map, latest substantive journal excerpt, up to three attributed live handoffs, overflow count and current-session origin. |
 | `PostToolUse` | Verify explicit commit receipts, link the most recently touched in-progress or blocked task, and verify database durability. |
 | `UserPromptSubmit` | Add a wrap-up reminder when the user explicitly ends a session. |
-| `PreCompact` | Validate read-only analysis, publish without overwriting, supersede selected related handoffs, and commit; retire analysis on completion or cancellation. |
+| `PreCompact` | Validate read-only analysis, publish without overwriting, supersede selected checkpoints for the same work, host and session, and commit; retire analysis on completion or cancellation. |
 | `SessionEnd` | Supervise a detached journal/handoff writer with a 300-second deadline, diagnostics, cancellation, and process-group retirement. |
 
 PreCompact gives a read-only `codex exec` only the newest 512 KiB of transcript at low reasoning and verbosity. The shell wrapper validates its structured result, then renders, supersedes, and commits the handoff while retaining diagnostics under `${TMPDIR:-/tmp}/agent-vault-cache/precompact-*.log`. SessionEnd records supervisor and child PIDs and exit results in `sessionend-*.log` in the same cache. Both skip missing prerequisites or an unavailable event working directory. Starting capture does not prove a record was written or committed; inspect records and diagnostics. See [automatic handoffs](skills/handoff/references/automatic-handoffs.md) for cancellation and original-session attribution.
@@ -46,6 +46,8 @@ The `viewer` skill delegates background ownership to `bin/viewer.sh`. It keeps a
 ## Storage contract
 
 Markdown concepts and SQLite task concepts share one graph. File concepts use bundle-relative Markdown links; task concepts use immutable `task:<uuid>` links. See [the SQLite task contract](reference/sqlite-task-contract.md) and [linking doctrine](reference/linking.md).
+
+See [session records](reference/session-records.md) for origin metadata and concurrent publication. Use `bin/vault-index.sh <project-path> --live` to see all live records.
 
 Manual operations use scaffold-only bootstrap, consolidated capture for decisions and task content, and [direct task commands](reference/task-commands.md) without transition or WIP prerequisites. Orientation is read-only; handoff writing and explicit lifecycle actions preserve the unit’s actual state and verify durability.
 
@@ -61,6 +63,7 @@ python3 plugins/agent-vault/tests/graph-audit.test.py
 python3 plugins/agent-vault/tests/task-store.test.py
 python3 plugins/agent-vault/tests/task-migration.test.py
 python3 plugins/agent-vault/tests/session-start.test.py
+python3 plugins/agent-vault/tests/continuity.test.py
 python3 plugins/agent-vault/tests/commit-link-hook.test.py
 python3 plugins/agent-vault/tests/wrapup-hook.test.py
 python3 plugins/agent-vault/tests/precompact-hook.test.py

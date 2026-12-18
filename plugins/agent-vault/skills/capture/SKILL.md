@@ -29,8 +29,8 @@ Templates supply record structure, not evidence to fill missing content.
 | How-to, project reference, or update to existing documentation | `docs/`, README, or the existing topic; [notes and documents](references/notes-and-documents.md) |
 | A choice and its rationale, a requested ADR, or a replacement decision | `docs/decisions/`; [decisions](references/decisions.md) |
 | Explicitly requested task creation or task-content update | SQLite task store; [tasks](references/tasks.md) |
-| Dated account of work performed | Use [journal](../journal/SKILL.md) |
-| Resume point for unfinished work | Use [handoff](../handoff/SKILL.md) |
+| Dated discussions, findings and events | Use [journal](../journal/SKILL.md) |
+| Context for a fresh session | Use [handoff](../handoff/SKILL.md) |
 
 Journal and handoff retain their own writing contracts. Using another skill means
 reading and following it, not spawning an agent. A simple task status change uses the

@@ -51,7 +51,7 @@ matter. Age and counts help prioritize inspection; they do not prove neglect.
 - **Backlog relevance:** mention an empty or stale backlog only when it helps the user's
   current planning. There is no requirement to keep future work queued.
 - **Spent handoffs:** check whether a live resume point was completed, superseded, or
-  duplicated. A linked task now marked `done`, an older date, or no active task is a
+  duplicated. Compare subject, originating session and capture event. Parallel accounts can remain independently useful. A linked task now marked `done`, an older date, or no active task is a
   reason to inspect the handoff, not automatic proof that all its work is finished.
 - **Uncommitted records:** surface project changes that appear to have missed a durability
   commit, preserving work owned by other sessions. `bin/vault-uncommitted.sh <project-path>`

@@ -10,11 +10,11 @@ and Codex `hooks.json`. The wrapper runs a read-only `codex exec` over only the
 newest 512 KiB of transcript, treated as untrusted evidence. The model returns
 structured handoff content or an explicit skip; the wrapper validates and renders
 it before mutation, publishes without overwriting an existing target, marks selected
-prior handoffs spent (never the new record itself), and commits the changed files.
+earlier checkpoints spent only for the same work in the same known session and host, and commits the changed files.
 
 This runs synchronously before compaction. It depends on a tracked project, a
 readable transcript, `jq`, `python3`, `codex` on PATH, and the host emitting the
-event. An existing target filename also causes a skip. Interruption cancels and
+event. A filename collision allocates a numeric suffix. Interruption cancels and
 reaps the owned analysis process. Missing capture is not evidence that there was
 no unfinished work. Inspect the actual record and diagnostics before
 claiming success.
@@ -28,9 +28,9 @@ session; do not invoke the hook simply to find out what it would write.
 
 `bin/hook-sessionend-capture.sh` starts a detached capture writer that reads the ended
 session's transcript and follows journal guidance, plus handoff guidance when work
-remains unfinished. It supplies the original session ID, project, dates, and output
+would benefit from context in a fresh session. It supplies the original session ID, project, dates, and output
 paths. Those values identify the captured work; the writer's own runtime identity
-and shared SessionStart cache do not replace them.
+cannot replace them. Both paths use [session attribution and publication](../../../reference/session-records.md).
 
 The detached writer is supervised for at most 300 seconds. Its output, supervisor
 and child PIDs, and exit/timeout/cancellation results are retained under

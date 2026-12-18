@@ -30,7 +30,8 @@ exists. Missing storage or a failed lookup is not evidence that the event never 
 | Question | Useful starting point |
 |---|---|
 | Why a choice was made | `docs/decisions/` and its index |
-| When work happened | `journal/` |
+| Discussions, alternatives and events | `journal/` |
+| Which session or agent contributed | Search journal entry metadata and handoff frontmatter by session, agent, provider or capture. Verify short ID matches against full IDs where available. |
 | A learning or topic | `knowledge/` and its index |
 | A task or its recorded outcome | Database `list` or `show` |
 | How something was documented | `docs/` |

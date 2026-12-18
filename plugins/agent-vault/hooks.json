@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${PLUGIN_ROOT}/bin/hook-session-start.sh\"",
+            "command": "bash \"${PLUGIN_ROOT}/bin/hook-session-start.sh\" codex",
             "statusMessage": "Orienting from Agent Vault"
           }
         ]
@@ -37,7 +37,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${PLUGIN_ROOT}/bin/hook-precompact-handoff.sh\"",
+            "command": "bash \"${PLUGIN_ROOT}/bin/hook-precompact-handoff.sh\" codex",
             "statusMessage": "Writing pre-compaction handoff to Agent Vault",
             "timeout": 300
           }
@@ -49,7 +49,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${PLUGIN_ROOT}/bin/hook-sessionend-capture.sh\"",
+            "command": "bash \"${PLUGIN_ROOT}/bin/hook-sessionend-capture.sh\" codex",
             "statusMessage": "Capturing session to Agent Vault",
             "timeout": 3
           }

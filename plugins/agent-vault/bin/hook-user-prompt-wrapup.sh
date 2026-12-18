@@ -47,7 +47,7 @@ project_path="$("$PLUGIN_ROOT/bin/resolve-project.sh" "$vault" 2>/dev/null)" || 
 [[ -d "$project_path" ]] || exit 0
 
 read -r -d '' reminder <<'EOF' || true
-The user may be wrapping up this session. Consider the agent-vault:journal skill for substantive work, findings, or outcomes worth preserving. Let that skill judge whether an entry is useful; a reminder alone is not a reason to write one. Continue to follow the user's actual request.
+The user may be wrapping up this session. Consider the agent-vault:journal skill for substantive discussions, work, or findings and agent-vault:handoff for context useful in a fresh session. Let that skill judge whether an entry is useful; a reminder alone is not a reason to write one. Continue to follow the user's actual request.
 EOF
 
 jq -n --arg ctx "$reminder" '{

@@ -2,7 +2,6 @@
 """Exercise startup discovery, bounded excerpts, and preservation of vault records."""
 from __future__ import annotations
 
-import hashlib
 import json
 import os
 import subprocess
@@ -43,7 +42,7 @@ class SessionStartTest(unittest.TestCase):
 
     def hook(self, env: dict[str, str] | None = None, cwd: Path | None = None) -> str:
         result = subprocess.run(
-            ["bash", str(PLUGIN_ROOT / "bin/hook-session-start.sh")],
+            ["bash", str(PLUGIN_ROOT / "bin/hook-session-start.sh"), "codex"],
             cwd=cwd or self.project, env=env or self.env,
             input=json.dumps({"session_id": "fixture-session", "source": "startup"}),
             text=True, capture_output=True, check=True,
@@ -125,13 +124,17 @@ class SessionStartTest(unittest.TestCase):
         checkout.mkdir()
         self.assertEqual(self.hook(cwd=checkout), "")
 
-    def test_session_cache_does_not_depend_on_a_head_commit(self) -> None:
+    def test_current_session_and_latest_entry_are_distinct_without_a_head_commit(self) -> None:
         subprocess.run(["git", "-C", str(self.project), "init", "-q"], check=True)
-        self.assertTrue(self.hook())
-        repo_key = hashlib.sha1(str(self.project).encode()).hexdigest()[:12]
-        cache = self.root / "agent-vault-cache"
-        self.assertEqual((cache / f"session-{repo_key}").read_text(), "fixture-session")
-        self.assertEqual(list(cache.glob("head-*")), [])
+        self.write("journal/2026-12-17.md",
+                   '## 09:00 — session early\n\nPending.\n\n## 15:00 — session later\n'
+                   '<!-- {"session":"later","agent":"claude-code"} -->\n\nResolved.\n')
+        output = json.loads(self.hook())["hookSpecificOutput"]["additionalContext"]
+        for value in ("fixture-session", "codex", "later", "claude-code", "Resolved."):
+            self.assertIn(value, output)
+        self.assertNotIn("Pending.", output)
+        self.assertNotIn("<!--", output)
+        self.assertFalse((self.root / "agent-vault-cache").exists())
 
 
 if __name__ == "__main__":

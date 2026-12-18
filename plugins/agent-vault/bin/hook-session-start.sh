@@ -9,13 +9,7 @@ set -euo pipefail
 
 PLUGIN_ROOT="${PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}}"
 
-# Hook stdin carries the session id; skills can't see it, so stash it in the
-# cache dir for agent-vault:handoff / agent-vault:journal to tag what they write.
-hook_input="$(cat 2>/dev/null || true)"
-session_id=""
-if command -v jq >/dev/null 2>&1 && [[ -n "$hook_input" ]]; then
-  session_id="$(printf '%s' "$hook_input" | jq -r '.session_id // empty' 2>/dev/null)" || session_id=""
-fi
+hook_input="$(cat)"
 
 vault="$("$PLUGIN_ROOT/bin/find-vault.sh" 2>/dev/null)" || exit 0
 project_path="$("$PLUGIN_ROOT/bin/resolve-project.sh" "$vault" 2>/dev/null)" || exit 0
@@ -27,15 +21,8 @@ project_path="$("$PLUGIN_ROOT/bin/resolve-project.sh" "$vault" 2>/dev/null)" || 
 context="$("$PLUGIN_ROOT/bin/vault-index.sh" "$project_path" --preamble 2>/dev/null)" || exit 0
 [[ -n "$context" ]] || exit 0
 
-# Last-writer-wins per repo: concurrent sessions on the same checkout will
-# clobber each other's stash, so skills prefer $CLAUDE_SESSION_ID when set.
-if [[ -n "$session_id" ]] && git_root="$(git rev-parse --show-toplevel 2>/dev/null)"; then
-  repo_key="$(printf '%s' "$git_root" | shasum 2>/dev/null | cut -c1-12)"
-  if [[ -n "$repo_key" ]]; then
-    cache_dir="${TMPDIR:-/tmp}/agent-vault-cache"
-    mkdir -p "$cache_dir" 2>/dev/null \
-      && printf '%s' "$session_id" > "$cache_dir/session-$repo_key"
-  fi
+if origin="$(python3 "$PLUGIN_ROOT/bin/continuity.py" origin "${1:-unknown}" manual <<<"$hook_input" 2>/dev/null)"; then
+  context+=$'\n'"Current session for manual records: $origin"
 fi
 
 # Emit additionalContext via JSON so Claude Code injects it as context, not a transcript message.

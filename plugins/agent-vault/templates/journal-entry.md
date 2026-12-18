@@ -7,6 +7,3 @@ generated:
   at: "{{TIMESTAMP}}"
 ---
 # {{DATE}}
-
-_(Replace with observed work, findings, outcomes, and useful next-work context.
-Link related records when they exist; omit empty sections.)_

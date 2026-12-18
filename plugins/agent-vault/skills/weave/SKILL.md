@@ -9,6 +9,8 @@ description: >-
 
 # agent-vault:weave
 
+Journals and handoffs are discoverable by chronology and session. Preserve useful links without requiring reciprocal topic links.
+
 Make related knowledge easier to find and traverse. Read the
 [linking guidance](../../reference/linking.md) before interpreting findings or changing
 links. Useful relationships matter more than link counts: a valid record can remain

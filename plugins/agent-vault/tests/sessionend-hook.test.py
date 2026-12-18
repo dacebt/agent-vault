@@ -104,6 +104,7 @@ class SessionEndTest(unittest.TestCase):
             script = scripts / name
             script.write_text('#!/bin/sh\nprintf "%s\\n" "$FAKE_PROJECT"\n')
             script.chmod(0o755)
+        shutil.copy2(PLUGIN / "bin/continuity.py", scripts)
         shutil.copy2(SUPERVISOR, scripts / SUPERVISOR.name)
         codex = fake_bin / "codex"
         codex.write_text(f"#!{sys.executable}\n" + self.child.read_text())

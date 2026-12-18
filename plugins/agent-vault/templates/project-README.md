@@ -26,5 +26,5 @@ _(a theme or area that survives at least a sprint — not an activity log. "Ship
 - `docs/decisions/` — ADRs, the *why* of structural choices (`type: decision`)
 - `docs/` — how-to references, architecture (`type: doc`)
 - `journal/` — dated entries; narrative thread connecting sessions (`type: journal`)
-- `handoffs/` — resume-points for unfinished work (`type: handoff`)
+- `handoffs/` — context for fresh sessions (`type: handoff`)
 - `views/` — visual artifacts, such as dashboards and reports, created or revised with your chosen authoring tool

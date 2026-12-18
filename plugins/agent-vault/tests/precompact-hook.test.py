@@ -100,7 +100,7 @@ class PreCompactHookTest(PreCompactFixture):
             f"#!{sys.executable}\n"
             "import os,subprocess,sys,time\nfrom pathlib import Path\n"
             f"result = subprocess.check_output([{shutil.which('mktemp')!r}] + sys.argv[1:], text=True)\n"
-            "if '.precompact.' in sys.argv[-1]:\n"
+            "if 'precompact-result.' in sys.argv[-1]:\n"
             f"    barrier = Path({str(self.root)!r})\n"
             "    (barrier / f'arrived-{os.getpid()}').touch()\n"
             "    deadline = time.monotonic() + 5\n"
@@ -115,7 +115,7 @@ class PreCompactHookTest(PreCompactFixture):
             for goal in ("First capture", "Second capture"):
                 env = self.environment(dict(self.valid_result(), goal=goal, supersede_ids=[]))
                 process = subprocess.Popen(
-                    ["bash", str(HOOK)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                    ["bash", str(HOOK), "claude-code"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                     stderr=subprocess.PIPE, text=True, env=env, start_new_session=True,
                 )
                 processes.append(process)
@@ -128,27 +128,39 @@ class PreCompactHookTest(PreCompactFixture):
                 _, stderr = process.communicate(timeout=15)
                 self.assertEqual(process.returncode, 0, stderr)
             self.assertEqual(self.old_handoff.read_bytes(), old)
-            content = self.handoff_path.read_text()
-            self.assertEqual(sum(goal in content for goal in ("First capture", "Second capture")), 1)
+            captures = list(self.handoff_path.parent.glob("2026-10-04-1234*.md"))
+            self.assertEqual(len(captures), 2)
+            for goal in ("First capture", "Second capture"):
+                self.assertEqual(sum(goal in file.read_text() for file in captures), 1)
             self.assertFalse(list((self.project / "handoffs").glob(".precompact.*")))
             commits = subprocess.check_output(
                 ["git", "-C", str(self.project), "rev-list", "--count", "HEAD"], text=True,
             )
-            self.assertEqual(commits.strip(), "2")
+            self.assertEqual(commits.strip(), "3")
             results = [line for path in (self.root / "tmp/agent-vault-cache").glob("*.log")
                        for line in path.read_text().splitlines() if line.startswith("result=")]
-            self.assertCountEqual(results, ["result=written", "result=target-exists"])
+            self.assertCountEqual(results, ["result=written", "result=written"])
         finally:
             for process in processes:
                 if process.poll() is None:
                     os.killpg(process.pid, signal.SIGKILL)
                 process.communicate(timeout=3)
 
-    def test_existing_target_skips_without_supersession(self) -> None:
+    def test_existing_target_preserved_alongside_new_record(self) -> None:
         self.handoff_path.write_text("Existing handoff\n")
+        self.old_handoff.write_text(self.old_handoff.read_text().replace("test-session", "another"))
+        manual = self.old_handoff.with_name("2026-08-31-2258.md")
+        original = self.old_handoff.read_text().replace("another", "test-session").replace("precompact", "manual")
+        manual.write_text(original)
         old = self.old_handoff.read_bytes()
-        self.assertEqual(self.run_hook(self.valid_result()).returncode, 0)
+        payload = dict(self.valid_result(), next_step="", supersede_ids=[manual.stem, self.old_handoff.stem])
+        self.assertEqual(self.run_hook(payload).returncode, 0)
         self.assertEqual(self.handoff_path.read_text(), "Existing handoff\n")
+        self.assertEqual(manual.read_text(), original)
+        text = self.handoff_path.with_name("2026-10-04-1234-0001.md").read_text()
+        self.assertIn('agent: "claude-code"', text)
+        self.assertIn('capture: "precompact"', text)
+        self.assertIn('trigger: "auto"', text)
         self.assertEqual(self.old_handoff.read_bytes(), old)
 
     def test_nonabsolute_or_unavailable_event_cwd_does_not_use_inherited_project(self) -> None:
@@ -158,7 +170,7 @@ class PreCompactHookTest(PreCompactFixture):
         for cwd in (".", str(self.root / "missing")):
             with self.subTest(cwd=cwd):
                 result = subprocess.run(
-                    ["bash", str(HOOK)], input=self.hook_input(cwd),
+                    ["bash", str(HOOK), "claude-code"], input=self.hook_input(cwd),
                     capture_output=True, text=True, env=env, cwd=self.project, timeout=10,
                 )
                 self.assertEqual(result.returncode, 0, result.stderr)
@@ -173,7 +185,7 @@ class PreCompactHookTest(PreCompactFixture):
                 env.update(FAKE_CODEX_DESCENDANT=str(pid_file), FAKE_CODEX_STATUS=str(status))
                 try:
                     completed = subprocess.run(
-                        ["bash", str(HOOK)], input=self.hook_input(), env=env,
+                        ["bash", str(HOOK), "claude-code"], input=self.hook_input(), env=env,
                         capture_output=True, text=True, timeout=10,
                     )
                     self.assertEqual(completed.returncode, 0, completed.stderr)
@@ -200,7 +212,7 @@ class PreCompactHookTest(PreCompactFixture):
         pid_file = self.root / "analysis.pid"
         env["FAKE_CODEX_WAIT"] = str(pid_file)
         process = subprocess.Popen(
-            ["bash", str(HOOK)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            ["bash", str(HOOK), "claude-code"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
             stderr=subprocess.PIPE, text=True, env=env, start_new_session=True,
         )
         child_pid = None

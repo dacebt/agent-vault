@@ -47,7 +47,7 @@ or an instruction to resume whichever record is newest.
   [task commands](../../reference/task-commands.md) for `list` and `show` when you
   need another time range, task bodies, or recorded commit links. A task's status
   alone does not establish what was delivered.
-- For resume context, choose the handoff whose subject matches the requested work
+- For resume context, use `bin/vault-index.sh <project-path> --live` to find all live accounts. Compare subject, session, host and capture event. Check each relevant record
   and read it in full. Use its account as dated evidence and check current relevance
   before presenting its next step as current. If it is spent or contradicted, report
   that finding; orientation does not mark it spent. The

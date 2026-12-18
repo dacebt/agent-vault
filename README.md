@@ -1,6 +1,6 @@
 # Agent Vault
 
-Agent Vault is a standalone project-memory plugin for Claude Code and Codex. It gives each source repository a durable external brain containing linked knowledge, architectural decisions, task coordination, dated journals, unfinished-work handoffs, and a bundled local HTML viewer.
+Agent Vault is a standalone project-memory plugin for Claude Code and Codex. It gives each source repository a durable external brain containing linked knowledge, architectural decisions, task coordination, dated journals, session handoffs, and a bundled local HTML viewer.
 
 The plugin keeps that memory outside the source repository under `~/agent-vault` by default. Each direct child is an independently bootstrapped project bundle whose name matches its source repository. The source repo owns the product; Agent Vault owns what agents need to remember about it.
 
@@ -42,17 +42,23 @@ Agent Vault combines explicit skills with quiet lifecycle automation.
 
 ### Lifecycle hooks
 
-- **SessionStart** resolves the current project and injects a read-only resource map, a bounded recent journal excerpt, and up to three live handoff references. It does not query tasks, audit the graph, or retire records.
+- **SessionStart** resolves the current project and injects a read-only resource map, the latest substantive journal entry excerpt, and up to three attributed live handoffs with an overflow count. It does not query tasks, audit the graph, or retire records.
 - **PostToolUse** verifies receipts from explicit Git commit commands, appends each commit to the most recently touched in-progress or blocked task, and verifies the recorded database matches its committed blob. Retries preserve existing associations.
 - **UserPromptSubmit** recognizes explicit wrap-up language and reminds the agent that journaling is available without forcing a journal entry.
-- **PreCompact** analyzes the newest 512 KiB of transcript read-only, validates structured output, and publishes a handoff without overwriting an existing record. The wrapper supersedes selected prior handoffs for the same unit, commits the changes, and retires its analysis process group on completion or cancellation.
-- **SessionEnd** starts a supervised, detached capture that journals substantive work and adds a handoff only when something remains in flight, attributed to the original session. Its supervisor enforces a 300-second deadline and retires the writer process group on exit, timeout, or cancellation.
+- **PreCompact** analyzes the newest 512 KiB of transcript read-only, validates structured output, and publishes a handoff without overwriting an existing record. The wrapper supersedes selected earlier compaction checkpoints for the same work, host and session, commits the changes, and retires its analysis process group on completion or cancellation.
+- **SessionEnd** starts a supervised, detached capture that journals new discussions and developments and adds a handoff when specific context would help a fresh session, attributed to the original session. Its supervisor enforces a 300-second deadline and retires the writer process group on exit, timeout, or cancellation.
 
 Hooks skip untracked projects and capture paths skip missing prerequisites. Invalid events or failed durability can emit diagnostics; a hook launch or command exit alone does not prove a record was written or committed. PreCompact and SessionEnd skip an unavailable event working directory instead of falling back to an inherited project.
 
 Capture diagnostics live under `${TMPDIR:-/tmp}/agent-vault-cache/precompact-*.log` and `sessionend-*.log`. For cancellation and attribution details, see [automatic handoffs](plugins/agent-vault/skills/handoff/references/automatic-handoffs.md).
 
 PreCompact and SessionEnd use `codex exec` for their headless transcript reconstruction, including when Agent Vault is installed in Claude Code. Without the `codex` CLI on `PATH`, those two captures no-op; the remaining skills and hooks continue to work.
+
+### Session continuity
+
+Journals preserve the day’s discussions, discoveries and outcomes. Handoffs carry context into a fresh session, including open questions and work another agent may still own. Use `bin/vault-index.sh <project-path> --live` from the plugin directory to see every live handoff.
+
+Each new entry or handoff records its originating session, host and capture event, plus provider and model when known. Concurrent writers serialize journal appends and allocate numeric suffixes for same-minute handoffs. See [session records](plugins/agent-vault/reference/session-records.md).
 
 ### Skills
 
@@ -61,8 +67,8 @@ PreCompact and SessionEnd use `codex exec` for their headless transcript reconst
 | `agent-vault:bootstrap` | Set up project storage, optionally capturing initial context when requested. |
 | `agent-vault:capture`   | Save or update knowledge, references, decisions, and explicitly requested tasks.                    |
 | `agent-vault:groom`     | Audit task, decision, handoff, and durability hygiene.                                                          |
-| `agent-vault:handoff`   | Write the exact resume-point for unfinished work.                                                               |
-| `agent-vault:journal`   | Append a grounded dated account of substantive work.                                                            |
+| `agent-vault:handoff`   | Preserve context for a fresh session.                                                               |
+| `agent-vault:journal`   | Record discussions, findings and changes throughout the day.                                                            |
 | `agent-vault:orient`    | Summarize recorded project state read-only or prepare a shareable status report.                                     |
 | `agent-vault:recall`    | Answer a specific prior-work question by traversing links and backlinks.                                        |
 | `agent-vault:refresh`   | Check current-reality claims against the source repository.                                                     |

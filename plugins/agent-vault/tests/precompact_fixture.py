@@ -21,17 +21,20 @@ class PreCompactFixture(unittest.TestCase):
         (self.project / "handoffs").mkdir()
         self.old_handoff = self.project / "handoffs/2026-08-31-2257.md"
         self.old_handoff.write_text(
-            "---\ntype: handoff\nstatus: stable\nhandoff_status: live\n---\nOld handoff.\n",
+            "---\ntype: handoff\nsession: test-session\nagent: claude-code\ncapture: precompact\nstatus: stable\nhandoff_status: live\n---\nOld handoff.\n",
             encoding="utf-8",
         )
         self.fake_plugin = self.root / "plugin"
         (self.fake_plugin / "bin").mkdir(parents=True)
+        shutil.copytree(PLUGIN_ROOT / "templates", self.fake_plugin / "templates")
+        for script in ("write-continuity.py", "continuity.py"):
+            shutil.copy2(PLUGIN_ROOT / "bin" / script, self.fake_plugin / "bin")
         self.fake_bin = self.root / "bin"
         self.fake_bin.mkdir()
         self.handoff_path = self.project / "handoffs/2026-10-04-1234.md"
         self.write_executable(
             self.fake_bin / "date",
-            '#!/bin/sh\nif [ "$1" = "+%Y-%m-%d-%H%M" ]; then printf "2026-10-04-1234\n"; else exec /bin/date "$@"; fi\n',
+            '#!/bin/sh\nif [ "$1" = "+%Y-%m-%d %H:%M" ]; then printf "2026-10-04 12:34\n"; else exec /bin/date "$@"; fi\n',
         )
         self.args_path = self.root / "codex-args.json"
         self.stdin_path = self.root / "codex-stdin.txt"
@@ -138,7 +141,7 @@ sys.exit(int(os.environ.get("FAKE_CODEX_STATUS", "0")))
 
     def run_hook(self, payload: object) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
-            ["bash", str(HOOK)],
+            ["bash", str(HOOK), "claude-code"],
             input=self.hook_input(),
             capture_output=True, text=True, env=self.environment(payload), timeout=15,
         )

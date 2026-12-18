@@ -8,6 +8,8 @@ description: >-
 
 # agent-vault:bootstrap
 
+Journals and handoffs work independently of local task or decision activity. Use their skills for attributed writes after setup.
+
 Establish a usable home for this project's records. An empty knowledge layer is a
 valid starting point: setup does not depend on having code, established conventions,
 or an architecture to document. A request for storage, including one from another

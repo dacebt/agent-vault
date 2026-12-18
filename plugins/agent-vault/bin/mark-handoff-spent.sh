@@ -23,7 +23,8 @@ file="$project_path/handoffs/$handoff_id.md"
 [[ -f "$file" ]] || { echo "mark-handoff-spent: no such handoff: $file" >&2; exit 2; }
 
 # Rewrite through awk inside the first frontmatter block only.
-tmp="$(mktemp "${TMPDIR:-/tmp}/mark-handoff-spent.XXXXXX")"
+tmp="$(mktemp "$project_path/handoffs/.mark-handoff-spent.XXXXXX")"
+cp -p "$file" "$tmp"
 trap 'rm -f "$tmp"' EXIT
 
 awk '
@@ -49,5 +50,5 @@ awk '
 if cmp -s "$file" "$tmp"; then
   exit 0
 fi
-cat "$tmp" > "$file"
+mv "$tmp" "$file"
 exit 0
